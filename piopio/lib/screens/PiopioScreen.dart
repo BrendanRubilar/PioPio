@@ -14,6 +14,8 @@ import 'user_search_screen.dart';
 import 'bird_detail_screen.dart'; 
 import 'ProfileScreen.dart';
 
+import 'package:firebase_storage/firebase_storage.dart';
+
 class PioPio extends StatefulWidget {
   const PioPio({super.key});
 
@@ -37,8 +39,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   String _statusMessage = 'Toca para empezar a grabar e identificar un ave.';
   String? _lastResult;
 
-  String? _debugFilePath;
-  String? _debugLocation;
   LocationData? _lastLocationData;
 
   late ConfettiController _confettiController;
@@ -76,24 +76,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     }
   }
 
-  Widget _buildCustomIcon(int index) {
-    final color = _selectedIndex == index ? _selectedColor : _unselectedColor;
-    return Image.asset(
-      'assets/logo.png',
-      width: 50,
-      height: 50,
-      color: color,
-      colorBlendMode: BlendMode.srcIn,
-    );
-  }
-
-  Widget _buildStandardIcon(IconData iconData, int index) {
-    return Icon(
-      iconData,
-      color: _selectedIndex == index ? _selectedColor : _unselectedColor,
-    );
-  }
-
   // ------------------ PROCESO PRINCIPAL ---------------------
   Future<void> _startIdentificationProcess() async {
     if (_isProcessing) return;
@@ -105,7 +87,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         _isProcessing = true;
         _statusMessage = 'Grabando por 5 segundos...';
         _lastResult = null;
-        _debugFilePath = null;
       });
 
       if (!await _recorder.hasPermission()) {
@@ -125,7 +106,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       }
 
       final dir = await getApplicationDocumentsDirectory();
-      if (dir == null) return;
 
       final filePath =
           '${dir.path}/record_${DateTime.now().millisecondsSinceEpoch}.wav';
@@ -149,9 +129,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         if (savedPath == null) throw Exception('Archivo grabado nulo.');
       }
 
-      setState(() {
-        _debugFilePath = savedPath;
-      });
 
       setState(() {
         _statusMessage = 'Enviando audio y GPS al servidor Render...';
@@ -162,6 +139,22 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         _lastLocationData!.latitude!,
         _lastLocationData!.longitude!,
       );
+
+        setState(() {
+          _statusMessage = '¡Ave reconocida! Subiendo audio a la nube...';
+        });
+
+
+        final fileName = savedPath.split('/').last;
+        final storageRef = FirebaseStorage.instance
+            .ref()
+            .child("audios") // Carpeta para audios exitosos
+            .child(fileName);
+
+        await storageRef.putFile(File(savedPath));
+        final downloadUrl = await storageRef.getDownloadURL();
+        print('Audio subido a Firebase Storage. URL: $downloadUrl');
+      
 
       if (!result.error) {
         _confettiController.play();
@@ -208,8 +201,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         });
         setState(() {
           _lastLocationData = locationData;
-          _debugLocation =
-              'Lat: ${locationData.latitude?.toStringAsFixed(4)}, Lon: ${locationData.longitude?.toStringAsFixed(4)}';
         });
         return;
       }
@@ -228,16 +219,30 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
 
       setState(() {
         _lastLocationData = locationData;
-        _debugLocation =
-            'Lat: ${locationData.latitude?.toStringAsFixed(4)}, Lon: ${locationData.longitude?.toStringAsFixed(4)}';
       });
     } catch (e) {
       print('Ubicación error: $e');
     }
   }
 
-  // ---------------------- NUEVO: VISTA PRINCIPAL COMO MÉTODO ----------------------
-  Widget _buildMainView() {
+  Widget _buildBodyContent() {
+    switch (_selectedIndex) {
+      case 0:
+        return const BirdEncyclopediaScreen();
+      case 1:
+        return const Center(child: Text("Mapa (WIP)"));
+      case 2:
+        return _buildScannerView();
+      case 3:
+        return const UserSearchScreen();
+      case 4:
+        return const ProfileScreen();
+      default:
+        return _buildScannerView();
+    }
+  }
+
+  Widget _buildScannerView() {
     final isProcessing = _isProcessing;
 
     return Stack(
@@ -297,8 +302,8 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
                               ? Colors.lightGreenAccent
                               : Colors.redAccent[100],
                         ),
-                      )
-                    ]
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -345,24 +350,23 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
               Colors.blue,
               Colors.pink,
               Colors.orange,
-              Colors.purple
+              Colors.purple,
             ],
           ),
         ),
+        /*
+        DebugPanel(
+          debugFilePath: _debugFilePath,
+          debugLocation: _debugLocation,
+          lastResult: _lastResult,
+        ),
+        */
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> screens = [
-      Center(child: Text("Encyclopedia")),
-      Center(child: Text("Map")),
-      _buildMainView(),
-      Center(child: Text("Social")),
-      const ProfileScreen(),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -379,29 +383,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
           )
         ],
       ),
-
-      body: screens[_selectedIndex],
-
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        items: <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-              icon: _buildStandardIcon(Icons.auto_stories_outlined, 0),
-              label: 'Encyclopedia'),
-          BottomNavigationBarItem(
-              icon: _buildStandardIcon(Icons.map, 1), label: 'Map'),
-          BottomNavigationBarItem(
-              icon: _buildCustomIcon(2), label: 'PioPio'),
-          BottomNavigationBarItem(
-              icon: _buildStandardIcon(Icons.message, 3), label: 'Social'),
-          BottomNavigationBarItem(
-              icon: _buildStandardIcon(Icons.account_circle, 4),
-              label: 'Profile'),
-        ],
+      body: _buildBodyContent(),
+      bottomNavigationBar: NavBar(
         currentIndex: _selectedIndex,
-        selectedItemColor: _selectedColor,
-        unselectedItemColor: _unselectedColor,
-        selectedFontSize: 15,
         onTap: _onItemTapped,
       ),
     );
