@@ -11,8 +11,9 @@ import '../widgets/debug_panel.dart';
 import '../widgets/nav_bar.dart';
 import 'bird_encyclopedia_screen.dart';
 import 'user_search_screen.dart';
-import 'bird_detail_screen.dart'; 
 import 'ProfileScreen.dart';
+import 'loginOptions.dart';
+import 'Settings.dart';
 
 import 'package:firebase_storage/firebase_storage.dart';
 
@@ -26,9 +27,6 @@ class PioPio extends StatefulWidget {
 class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   final bool isTestMode = false;
   int _selectedIndex = 2;
-
-  static const Color _selectedColor = Colors.black;
-  static const Color _unselectedColor = Colors.black45;
 
   final Location _location = Location();
   final AudioRecorder _recorder = AudioRecorder();
@@ -66,10 +64,8 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  // CAMBIO: navegación con tabs, NO Navigator.push
   void _onItemTapped(int index) {
     if (index == 2) {
-      // El botón central siempre vuelve a Home
       setState(() => _selectedIndex = 2);
     } else {
       setState(() => _selectedIndex = index);
@@ -148,7 +144,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         final fileName = savedPath.split('/').last;
         final storageRef = FirebaseStorage.instance
             .ref()
-            .child("audios") // Carpeta para audios exitosos
+            .child("audios") 
             .child(fileName);
 
         await storageRef.putFile(File(savedPath));
@@ -159,10 +155,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       if (!result.error) {
         _confettiController.play();
 
-        // En lugar de pasar cada dato al popup, pasamos el objeto 'result' completo
         showBirdRecognitionPopup(
           context: context,
-          result: result, // Pasamos el objeto entero
+          result: result, 
         );
 
         setState(() {
@@ -370,7 +365,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () => print('Botón menú'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const LoginOptionsScreen()),
+          ),
           icon: const Icon(Icons.menu, color: Colors.black),
         ),
         title: const Text('Piopio', style: TextStyle(color: Colors.black)),
@@ -378,7 +375,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         backgroundColor: Colors.white,
         actions: [
           IconButton(
-            onPressed: () => print('Botón configuración'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
             icon: const Icon(Icons.display_settings, color: Colors.black),
           )
         ],
