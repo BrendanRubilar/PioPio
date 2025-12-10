@@ -11,7 +11,9 @@ import '../widgets/debug_panel.dart';
 import '../widgets/nav_bar.dart';
 import 'bird_encyclopedia_screen.dart';
 import 'user_search_screen.dart';
-import 'bird_detail_screen.dart'; 
+import 'bird_detail_screen.dart';
+
+import 'package:firebase_storage/firebase_storage.dart';
 
 class PioPio extends StatefulWidget {
   const PioPio({super.key});
@@ -71,7 +73,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     });
   }
 
-  Future<void> _startIdentificationProcess() async {
+Future<void> _startIdentificationProcess() async {
     if (_isProcessing) return;
 
     String? savedPath;
@@ -128,19 +130,39 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
 
       setState(() {
         _debugFilePath = savedPath;
+        _statusMessage = 'Enviando audio y GPS al servidor Render...'; // <-- Primero el envío
       });
 
-      setState(() {
-        _statusMessage = 'Enviando audio y GPS al servidor Render...';
-      });
-
+      // -------------------------------------------------------------
+      // 1. LLAMADA A LA API DE RECONOCIMIENTO
+      // -------------------------------------------------------------
       final result = await _recognitionService.identifyBird(
-        savedPath,
+        savedPath!,
         _lastLocationData!.latitude!,
         _lastLocationData!.longitude!,
       );
 
       if (!result.error) {
+        // -------------------------------------------------------------
+        // 2. SUBIDA CONDICIONAL A FIREBASE (SOLO SI HAY ÉXITO)
+        // -------------------------------------------------------------
+        setState(() {
+          _statusMessage = '¡Ave reconocida! Subiendo audio a la nube...';
+        });
+
+        if (savedPath != null) {
+          final fileName = savedPath.split('/').last;
+          final storageRef = FirebaseStorage.instance
+              .ref()
+              .child("audios") // Carpeta para audios exitosos
+              .child(fileName);
+
+          await storageRef.putFile(File(savedPath));
+          final downloadUrl = await storageRef.getDownloadURL();
+          print('Audio subido a Firebase Storage. URL: $downloadUrl');
+        }
+        // -------------------------------------------------------------
+
         _confettiController.play();
 
         // En lugar de pasar cada dato al popup, pasamos el objeto 'result' completo
@@ -150,7 +172,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         );
 
         setState(() {
-          _statusMessage = 'Identificación Completa!';
+          _statusMessage = 'Identificación y Almacenamiento Completos!';
           _lastResult =
               'AVE ENCONTRADA:\n${result.scientificName}\nConfianza: ${(result.confidence ?? 0).toStringAsFixed(3)}';
         });
@@ -170,6 +192,22 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
 
       if (await _recorder.isRecording()) await _recorder.stop();
     } finally {
+      // -------------------------------------------------------------
+      // 3. LIMPIEZA DEL ARCHIVO LOCAL (SIEMPRE SE DEBE HACER)
+      // -------------------------------------------------------------
+      if (savedPath != null) {
+        try {
+          final file = File(savedPath);
+          if (await file.exists()) {
+            await file.delete();
+            print('Archivo de audio local temporal eliminado.');
+          }
+        } catch (e) {
+          print('Advertencia: No se pudo eliminar el archivo local: $e');
+        }
+      }
+      // -------------------------------------------------------------
+      
       setState(() => _isProcessing = false);
       _pulseController.stop();
       _pulseController.reset();
