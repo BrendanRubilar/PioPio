@@ -40,6 +40,7 @@ dependencies:
   dio: ^5.9.0
   http_parser: ^4.1.2
   csv: ^5.1.1
+  firebase_storage: ^13.0.4
 
 dev_dependencies:
   flutter_test:
