@@ -8,6 +8,7 @@ import 'package:confetti/confetti.dart';
 import '../services/bird_detail_service.dart';
 import '../widgets/bird_popup.dart';
 import '../widgets/debug_panel.dart';
+import 'ProfileScreen.dart';
 
 class PioPio extends StatefulWidget {
   const PioPio({super.key});
@@ -17,9 +18,9 @@ class PioPio extends StatefulWidget {
 }
 
 class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
-    // Modo de prueba para desktop/web, hay que borrarlo 
-    final bool isTestMode = false;
+  final bool isTestMode = false;
   int _selectedIndex = 2;
+
   static const Color _selectedColor = Colors.black;
   static const Color _unselectedColor = Colors.black45;
 
@@ -60,10 +61,14 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  // CAMBIO: navegación con tabs, NO Navigator.push
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    if (index == 2) {
+      // El botón central siempre vuelve a Home
+      setState(() => _selectedIndex = 2);
+    } else {
+      setState(() => _selectedIndex = index);
+    }
   }
 
   Widget _buildCustomIcon(int index) {
@@ -84,7 +89,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     );
   }
 
-  // ---- PROCESO PRINCIPAL ----
+  // ------------------ PROCESO PRINCIPAL ---------------------
   Future<void> _startIdentificationProcess() async {
     if (_isProcessing) return;
 
@@ -132,8 +137,8 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       await Future.delayed(const Duration(seconds: 5));
 
       if (isTestMode) {
-        // Usar archivo de audio de prueba en modo test
-        savedPath = '/home/ccserm/Documents/ws/udec/proyectoInf/PioPio-Project/piopio/assets/test_audio.wav';
+        savedPath =
+            '/home/ccserm/Documents/ws/udec/proyectoInf/PioPio-Project/piopio/assets/test_audio.wav';
       } else {
         savedPath = await _recorder.stop();
         if (savedPath == null) throw Exception('Archivo grabado nulo.');
@@ -196,7 +201,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   Future<void> _getLocation() async {
     try {
       if (isTestMode) {
-        // Mock de ubicación para pruebas
         final locationData = LocationData.fromMap({
           'latitude': -33.4489,
           'longitude': -70.6693,
@@ -208,6 +212,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         });
         return;
       }
+
       bool serviceEnabled = await _location.serviceEnabled();
       if (!serviceEnabled) serviceEnabled = await _location.requestService();
       if (!serviceEnabled) return;
@@ -230,9 +235,132 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     }
   }
 
+  // ---------------------- NUEVO: VISTA PRINCIPAL COMO MÉTODO ----------------------
+  Widget _buildMainView() {
+    final isProcessing = _isProcessing;
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/bg.jpg',
+            fit: BoxFit.cover,
+            opacity: const AlwaysStoppedAnimation(0.8),
+          ),
+        ),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: MediaQuery.of(context).size.width * 0.8,
+                padding: const EdgeInsets.all(16.0),
+                margin: const EdgeInsets.only(bottom: 32.0),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Identify Bird Songs',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _statusMessage,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontStyle: FontStyle.italic,
+                        color: _pulseController.isAnimating
+                            ? Colors.redAccent
+                            : Colors.white70,
+                      ),
+                    ),
+                    if (_lastResult != null) ...[
+                      const SizedBox(height: 12),
+                      const Divider(color: Colors.white38),
+                      Text(
+                        _lastResult!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _lastResult!.startsWith('✅')
+                              ? Colors.lightGreenAccent
+                              : Colors.redAccent[100],
+                        ),
+                      )
+                    ]
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: isProcessing ? null : _startIdentificationProcess,
+                child: ScaleTransition(
+                  scale: _pulseController,
+                  child: Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 15,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/logo.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirectionality: BlastDirectionality.explosive,
+            shouldLoop: false,
+            colors: const [
+              Colors.green,
+              Colors.blue,
+              Colors.pink,
+              Colors.orange,
+              Colors.purple
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isProcessing = _isProcessing;
+    final List<Widget> screens = [
+      Center(child: Text("Encyclopedia")),
+      Center(child: Text("Map")),
+      _buildMainView(),
+      Center(child: Text("Social")),
+      const ProfileScreen(),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -250,124 +378,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
           )
         ],
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/bg.jpg',
-              fit: BoxFit.cover,
-              opacity: const AlwaysStoppedAnimation(0.8),
-            ),
-          ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: MediaQuery.of(context).size.width * 0.8,
-                  padding: const EdgeInsets.all(16.0),
-                  margin: const EdgeInsets.only(bottom: 32.0),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Identify Bird Songs',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _statusMessage,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          color: _pulseController.isAnimating
-                              ? Colors.redAccent
-                              : Colors.white70,
-                        ),
-                      ),
-                      if (_lastResult != null) ...[
-                        const SizedBox(height: 12),
-                        const Divider(color: Colors.white38),
-                        Text(
-                          _lastResult!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: _lastResult!.startsWith('✅')
-                                ? Colors.lightGreenAccent
-                                : Colors.redAccent[100],
-                          ),
-                        )
-                      ]
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: isProcessing ? null : _startIdentificationProcess,
-                  child: ScaleTransition(
-                    scale: _pulseController,
-                    child: Container(
-                      width: 200,
-                      height: 200,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 15,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/logo.png',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                Colors.green,
-                Colors.blue,
-                Colors.pink,
-                Colors.orange,
-                Colors.purple
-              ],
-            ),
-          ),
 
-          /// --- WIDGET SEPARADO --- No lo vamos a usar en demos, solo debug, dejarlo comentado
-          //DebugPanel(
-            //debugFilePath: _debugFilePath,
-            //debugLocation: _debugLocation,
-            //lastResult: _lastResult,
-          //),
-        ],
-      ),
+      body: screens[_selectedIndex],
+
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         items: <BottomNavigationBarItem>[
@@ -382,7 +395,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
               icon: _buildStandardIcon(Icons.message, 3), label: 'Social'),
           BottomNavigationBarItem(
               icon: _buildStandardIcon(Icons.account_circle, 4),
-              label: 'Profile')
+              label: 'Profile'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: _selectedColor,
