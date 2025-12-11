@@ -11,6 +11,11 @@ import '../widgets/debug_panel.dart';
 import '../widgets/nav_bar.dart';
 import 'bird_encyclopedia_screen.dart';
 import 'user_search_screen.dart';
+import 'ProfileScreen.dart';
+import 'loginOptions.dart';
+import 'Settings.dart';
+
+import 'package:firebase_storage/firebase_storage.dart';
 
 class PioPio extends StatefulWidget {
   const PioPio({super.key});
@@ -20,11 +25,8 @@ class PioPio extends StatefulWidget {
 }
 
 class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
-  // Modo de prueba para desktop/web, hay que borrarlo
   final bool isTestMode = false;
   int _selectedIndex = 2;
-  static const Color _selectedColor = Colors.black;
-  static const Color _unselectedColor = Colors.black45;
 
   final Location _location = Location();
   final AudioRecorder _recorder = AudioRecorder();
@@ -35,8 +37,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   String _statusMessage = 'Toca para empezar a grabar e identificar un ave.';
   String? _lastResult;
 
-  String? _debugFilePath;
-  String? _debugLocation;
   LocationData? _lastLocationData;
 
   late ConfettiController _confettiController;
@@ -65,11 +65,14 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    if (index == 2) {
+      setState(() => _selectedIndex = 2);
+    } else {
+      setState(() => _selectedIndex = index);
+    }
   }
 
+  // ------------------ PROCESO PRINCIPAL ---------------------
   Future<void> _startIdentificationProcess() async {
     if (_isProcessing) return;
 
@@ -80,7 +83,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         _isProcessing = true;
         _statusMessage = 'Grabando por 5 segundos...';
         _lastResult = null;
-        _debugFilePath = null;
       });
 
       if (!await _recorder.hasPermission()) {
@@ -100,7 +102,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       }
 
       final dir = await getApplicationDocumentsDirectory();
-      if (dir == null) return;
 
       final filePath =
           '${dir.path}/record_${DateTime.now().millisecondsSinceEpoch}.wav';
@@ -117,7 +118,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       await Future.delayed(const Duration(seconds: 5));
 
       if (isTestMode) {
-        // Usar archivo de audio de prueba en modo test
         savedPath =
             '/home/ccserm/Documents/ws/udec/proyectoInf/PioPio-Project/piopio/assets/test_audio.wav';
       } else {
@@ -125,9 +125,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         if (savedPath == null) throw Exception('Archivo grabado nulo.');
       }
 
-      setState(() {
-        _debugFilePath = savedPath;
-      });
 
       setState(() {
         _statusMessage = 'Enviando audio y GPS al servidor Render...';
@@ -139,23 +136,34 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         _lastLocationData!.longitude!,
       );
 
+        setState(() {
+          _statusMessage = '¡Ave reconocida! Subiendo audio a la nube...';
+        });
+
+
+        final fileName = savedPath.split('/').last;
+        final storageRef = FirebaseStorage.instance
+            .ref()
+            .child("audios") 
+            .child(fileName);
+
+        await storageRef.putFile(File(savedPath));
+        final downloadUrl = await storageRef.getDownloadURL();
+        print('Audio subido a Firebase Storage. URL: $downloadUrl');
+      
+
       if (!result.error) {
-        final commonName = result.commonName ?? result.scientificName;
-        final scientificName = result.scientificName;
-        final imageUrl = result.speciesImg ?? 'assets/bird_placeholder.jpg';
-        final description = result.speciesData ?? 'Sin descripción disponible.';
         _confettiController.play();
+
         showBirdRecognitionPopup(
           context: context,
-          imagePath: imageUrl,
-          commonName: commonName,
-          scientificName: scientificName,
-          description: description,
+          result: result, 
         );
+
         setState(() {
           _statusMessage = 'Identificación Completa!';
           _lastResult =
-              'AVE ENCONTRADA:\n$scientificName\nConfianza: ${(result.confidence ?? 0).toStringAsFixed(3)}\nUbicación: ${result.lat.toStringAsFixed(4)}, ${result.lon.toStringAsFixed(4)}';
+              'AVE ENCONTRADA:\n${result.scientificName}\nConfianza: ${(result.confidence ?? 0).toStringAsFixed(3)}';
         });
       } else {
         setState(() {
@@ -182,18 +190,16 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   Future<void> _getLocation() async {
     try {
       if (isTestMode) {
-        // Mock de ubicación para pruebas
         final locationData = LocationData.fromMap({
           'latitude': -33.4489,
           'longitude': -70.6693,
         });
         setState(() {
           _lastLocationData = locationData;
-          _debugLocation =
-              'Lat: ${locationData.latitude?.toStringAsFixed(4)}, Lon: ${locationData.longitude?.toStringAsFixed(4)}';
         });
         return;
       }
+
       bool serviceEnabled = await _location.serviceEnabled();
       if (!serviceEnabled) serviceEnabled = await _location.requestService();
       if (!serviceEnabled) return;
@@ -208,39 +214,10 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
 
       setState(() {
         _lastLocationData = locationData;
-        _debugLocation =
-            'Lat: ${locationData.latitude?.toStringAsFixed(4)}, Lon: ${locationData.longitude?.toStringAsFixed(4)}';
       });
     } catch (e) {
       print('Ubicación error: $e');
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => print('Botón menú'),
-          icon: const Icon(Icons.menu, color: Colors.black),
-        ),
-        title: const Text('Piopio', style: TextStyle(color: Colors.black)),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        actions: [
-          IconButton(
-            onPressed: () => print('Botón configuración'),
-            icon: const Icon(Icons.display_settings, color: Colors.black),
-          ),
-        ],
-      ),
-      body: _buildBodyContent(),
-
-      bottomNavigationBar: NavBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-      ),
-    );
   }
 
   Widget _buildBodyContent() {
@@ -254,7 +231,7 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
       case 3:
         return const UserSearchScreen();
       case 4:
-        return const Center(child: Text("Perfil (WIP)"));
+        return const ProfileScreen();
       default:
         return _buildScannerView();
     }
@@ -272,7 +249,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
             opacity: const AlwaysStoppedAnimation(0.8),
           ),
         ),
-
         Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -326,7 +302,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
                   ],
                 ),
               ),
-
               GestureDetector(
                 onTap: isProcessing ? null : _startIdentificationProcess,
                 child: ScaleTransition(
@@ -359,7 +334,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-
         Align(
           alignment: Alignment.topCenter,
           child: ConfettiWidget(
@@ -375,7 +349,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-
         /*
         DebugPanel(
           debugFilePath: _debugFilePath,
@@ -384,6 +357,36 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         ),
         */
       ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const LoginOptionsScreen()),
+          ),
+          icon: const Icon(Icons.menu, color: Colors.black),
+        ),
+        title: const Text('Piopio', style: TextStyle(color: Colors.black)),
+        centerTitle: true,
+        backgroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+            icon: const Icon(Icons.display_settings, color: Colors.black),
+          )
+        ],
+      ),
+      body: _buildBodyContent(),
+      bottomNavigationBar: NavBar(
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+      ),
     );
   }
 }

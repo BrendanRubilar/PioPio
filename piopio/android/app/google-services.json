@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "380030144558",
+    "project_id": "piopio-b94ad",
+    "storage_bucket": "piopio-b94ad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:380030144558:android:17e9a57ed64123b4a44fbf",
+        "android_client_info": {
+          "package_name": "com.example.piopio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzrCD9EbDuR7aZagrtJUsYppo0K-L7pGQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
