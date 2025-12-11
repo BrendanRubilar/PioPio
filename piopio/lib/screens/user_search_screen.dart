@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../templates/search_screen_template.dart';
 import '../widgets/generic_search_item.dart';
+import 'ProfileScreen.dart';
 
 class UserSearchScreen extends StatefulWidget {
   const UserSearchScreen({super.key});
@@ -12,7 +13,7 @@ class UserSearchScreen extends StatefulWidget {
 class _UserSearchScreenState extends State<UserSearchScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  //Lo mismo que con el display de la avedex, esto está hardcodeado para propositos del debug, pero hay que reemplazar con datos fetcheados de la base.
+  //Placeholder users.
   final List<String> _users = [
     'John Pork',
     'Kasane Teto',
@@ -61,8 +62,17 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
             color: Colors.black87,
           ),
           rightContent: Text(userName, style: const TextStyle(fontSize: 18)),
+
           onTap: () {
-            print('Ver perfil de: $userName');
+            //We navigate to the tapped user's profile.
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProfileScreen(
+                  visitedUserName: userName, //Hand name for fetching.
+                ),
+              ),
+            );
           },
         );
       },
