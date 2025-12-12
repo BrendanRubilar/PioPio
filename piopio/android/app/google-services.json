@@ -12,7 +12,20 @@
           "package_name": "com.example.piopio"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "380030144558-qsn1hhr928rpo8cadg8kt4dkmjf1vr20.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.piopio",
+            "certificate_hash": "dd4a0d7d31f2e7b7aeaa773729f6356d69365cd2"
+          }
+        },
+        {
+          "client_id": "380030144558-s2h9g29o1jaki26lm3j6b6rc1r3so8nd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBzrCD9EbDuR7aZagrtJUsYppo0K-L7pGQ"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "380030144558-s2h9g29o1jaki26lm3j6b6rc1r3so8nd.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "380030144558-ncasq83ebvm198orq827jocf7f497uuo.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.piopio"
+              }
+            }
+          ]
         }
       }
     }

@@ -17,6 +17,8 @@ import 'Settings.dart';
 
 import 'package:firebase_storage/firebase_storage.dart';
 
+import 'package:google_sign_in/google_sign_in.dart';
+
 class PioPio extends StatefulWidget {
   const PioPio({super.key});
 
@@ -44,6 +46,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+
+    _initializeGoogleSignIn();
+
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -54,6 +59,10 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 2),
     );
+  }
+
+  Future<void> _initializeGoogleSignIn() async {
+    await GoogleSignIn.instance.initialize();
   }
 
   @override
