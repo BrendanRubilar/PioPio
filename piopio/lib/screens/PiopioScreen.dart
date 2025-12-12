@@ -134,7 +134,6 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         if (savedPath == null) throw Exception('Archivo grabado nulo.');
       }
 
-
       setState(() {
         _statusMessage = 'Enviando audio y GPS al servidor Render...';
       });
@@ -145,29 +144,24 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         _lastLocationData!.longitude!,
       );
 
-        setState(() {
-          _statusMessage = '¡Ave reconocida! Subiendo audio a la nube...';
-        });
+      setState(() {
+        _statusMessage = '¡Ave reconocida! Subiendo audio a la nube...';
+      });
 
+      final fileName = savedPath.split('/').last;
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child("audios")
+          .child(fileName);
 
-        final fileName = savedPath.split('/').last;
-        final storageRef = FirebaseStorage.instance
-            .ref()
-            .child("audios") 
-            .child(fileName);
-
-        await storageRef.putFile(File(savedPath));
-        final downloadUrl = await storageRef.getDownloadURL();
-        print('Audio subido a Firebase Storage. URL: $downloadUrl');
-      
+      await storageRef.putFile(File(savedPath));
+      final downloadUrl = await storageRef.getDownloadURL();
+      print('Audio subido a Firebase Storage. URL: $downloadUrl');
 
       if (!result.error) {
         _confettiController.play();
 
-        showBirdRecognitionPopup(
-          context: context,
-          result: result, 
-        );
+        showBirdRecognitionPopup(context: context, result: result);
 
         setState(() {
           _statusMessage = 'Identificación Completa!';
@@ -374,9 +368,9 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LoginOptionsScreen()),
-          ),
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LoginOptionsScreen())),
           icon: const Icon(Icons.menu, color: Colors.black),
         ),
         title: const Text('Piopio', style: TextStyle(color: Colors.black)),
@@ -384,11 +378,11 @@ class _PioPioState extends State<PioPio> with SingleTickerProviderStateMixin {
         backgroundColor: Colors.white,
         actions: [
           IconButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
             icon: const Icon(Icons.display_settings, color: Colors.black),
-          )
+          ),
         ],
       ),
       body: _buildBodyContent(),
