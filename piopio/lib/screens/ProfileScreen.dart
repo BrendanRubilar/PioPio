@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'SettingsScreen.dart';
 import '../models/user_profile_model.dart';
 
 class ProfileScreen extends StatefulWidget {
-  //If it's null, we assume its the logged profile. Otherwise, its the profile of another user we're visiting.
+  // Si es null, asumimos que es el perfil logueado.
+  // De lo contrario, es el perfil de otro usuario que estamos visitando.
   final String? visitedUserName;
+
   const ProfileScreen({super.key, this.visitedUserName});
 
   @override
@@ -20,32 +23,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _fetchUserProfile();
   }
 
+  // Lógica para obtener los datos del perfil (del segundo código)
   Future<void> _fetchUserProfile() async {
-    //Backend fetch function.
     final String targetUser =
-        widget.visitedUserName ??
-        "CURRENT_USER_ID"; //Identify which user to fetch.
+        widget.visitedUserName ?? "CURRENT_USER_ID"; // Identificar qué usuario obtener.
 
     print("Simulando fetch al backend para el usuario: $targetUser");
 
-    //Simulate network delay to give our poor little baby time to breathe.
+    // Simular retraso de red
     await Future.delayed(const Duration(seconds: 1));
-
-    //Backend call I suppose.
-    //final response = await dio.get('https://piopioapi.onrender.com/users/$targetUser');
-    //final data = UserProfile.fromJson(response.data);
 
     final mockData = UserProfile(
       name: widget.visitedUserName ?? "Tu Nombre",
       username:
           "@${(widget.visitedUserName ?? 'tu_usuario').replaceAll(' ', '').toLowerCase()}",
-      avatarUrl: 'assets/user.jpg', //Generic assets for the moment.
-      statsBirds: (widget.visitedUserName != null) ? "12" : "23", //Test data.
-      statsRecordings: "5",
-      statsContrib: "0",
+      avatarUrl: 'assets/user.jpg', // Asset genérico
+      statsBirds: (widget.visitedUserName != null) ? "12" : "23",
+      statsRecordings: (widget.visitedUserName != null) ? "18" : "41",
+      statsContrib: (widget.visitedUserName != null) ? "2" : "5",
       recentBirds: [
         {"name": "Zorzal Chileno", "img": "assets/zorzal.jpg"},
         {"name": "Tenca", "img": "assets/tenca.jpg"},
+        // Si no es el perfil propio, mostramos menos historial por ejemplo
+        if (widget.visitedUserName == null)
+          {"name": "Chercán", "img": "assets/cherkan.jpg"},
       ],
     );
 
@@ -60,47 +61,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // ----- APP BAR -----
       appBar: AppBar(
         title: Text(
           widget.visitedUserName != null ? "Perfil de Usuario" : "Mi Perfil",
         ),
         centerTitle: true,
         actions: [
-          //We only show the configuration button if its our own profile, for obvious reasons...
+          // Solo mostramos el botón de configuración si es nuestro propio perfil
           if (widget.visitedUserName == null)
-            IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
+            IconButton(
+              icon: const Icon(Icons.settings),
+              onPressed: () {
+                // Lógica de navegación del primer código
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                );
+              },
+            ),
         ],
       ),
+
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator()) // Indicador de carga
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Avatar
+                  // ----- USER INFO (Dinámico) -----
                   CircleAvatar(
                     radius: 50,
+                    // Usa el dato del perfil obtenido
                     backgroundImage: AssetImage(_userProfile!.avatarUrl),
                   ),
                   const SizedBox(height: 16),
-
-                  //Dynamic Name and Username.
                   Text(
-                    _userProfile!.name,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    _userProfile!.name, // Nombre dinámico
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _userProfile!.username,
+                    _userProfile!.username, // Username dinámico
                     style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                   const SizedBox(height: 24),
 
-                  //Dynamic Stats box.
+                  // ----- STATS BOX (Dinámico) -----
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     decoration: BoxDecoration(
@@ -111,15 +119,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _StatItem(
-                          value: _userProfile!.statsBirds,
+                          value: _userProfile!.statsBirds, // Valor dinámico
                           label: "Aves\nidentificadas",
                         ),
                         _StatItem(
-                          value: _userProfile!.statsRecordings,
+                          value: _userProfile!.statsRecordings, // Valor dinámico
                           label: "Grabaciones",
                         ),
                         _StatItem(
-                          value: _userProfile!.statsContrib,
+                          value: _userProfile!.statsContrib, // Valor dinámico
                           label: "Contribuciones",
                         ),
                       ],
@@ -127,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 30),
 
-                  //Dynamic history.
+                  // ----- HISTORIAL DE AVES (Dinámico) -----
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -141,12 +149,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  //Create list with the data.
+                  // Lista de aves recientes (generada dinámicamente)
                   ..._userProfile!.recentBirds.map(
                     (bird) => _BirdHistoryItem(
                       birdName: bird['name']!,
                       imagePath: bird['img']!,
-                      onTap: () {},
+                      onTap: () {
+                        // Implementar acción al tocar, por ejemplo, navegar a la pantalla del ave
+                        print("Tocado: ${bird['name']}");
+                      },
                     ),
                   ),
                 ],
@@ -156,17 +167,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+// ----------------------------------------------------
+// WIDGETS AUXILIARES (Tomados del primer código)
+// ----------------------------------------------------
+
 class _StatItem extends StatelessWidget {
   final String value;
   final String label;
+
   const _StatItem({required this.value, required this.label});
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Text(
           value,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
@@ -183,18 +203,25 @@ class _BirdHistoryItem extends StatelessWidget {
   final String birdName;
   final String imagePath;
   final VoidCallback onTap;
+
   const _BirdHistoryItem({
     required this.birdName,
     required this.imagePath,
     required this.onTap,
   });
+
   @override
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(vertical: 6),
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.asset(imagePath, width: 55, height: 55, fit: BoxFit.cover),
+        child: Image.asset(
+          imagePath,
+          width: 55,
+          height: 55,
+          fit: BoxFit.cover,
+        ),
       ),
       title: Text(
         birdName,
