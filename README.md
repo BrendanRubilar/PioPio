@@ -6,51 +6,58 @@
 ![Dart](https://img.shields.io/badge/Dart-Language-0175C2?style=flat-square&logo=dart)
 ![Firebase](https://img.shields.io/badge/Firebase-Integration-FFCA28?style=flat-square&logo=firebase)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Finalizado-lightgrey?style=flat-square)
+![Proyecto](https://img.shields.io/badge/Proyecto-Acad%C3%A9mico-blueviolet?style=flat-square)
 
-**Una aplicación móvil para observadores de aves que permite registrar avistamientos, gestionar guías personalizadas y compartir experiencias**
+**Aplicación móvil para observadores de aves que permite registrar avistamientos con foto, ubicación y audio**
 
-[Características](#-características) • [Tecnología](#-tecnología) • [Instalación](#-instalación) • [Estructura](#-estructura-del-proyecto) • [Equipo](#-equipo)
+[Características](#características) • [Tecnología](#tecnología) • [Instalación](#instalación) • [Estructura](#estructura-del-proyecto) • [Equipo](#equipo)
 
 </div>
 
 ---
 
+> **Proyecto académico finalizado.** PioPio se desarrolló como proyecto universitario y ya no recibe mantenimiento ni nuevas funcionalidades. El repositorio se conserva tal como quedó al cierre del proyecto, como referencia.
+
+---
+
 ## Resumen
 
-**PioPio** es una aplicación móvil multiplataforma desarrollada con **Flutter** que facilita la observación y documentación de aves en su entorno natural. 
+**PioPio** es una aplicación móvil multiplataforma desarrollada con **Flutter** que facilita la observación y documentación de aves en su entorno natural.
 
-### ¿Por qué PioPio?
-- **Registro centralizado**: Documenta tus avistamientos con fotos, ubicación y notas
-- **Sincronización en la nube**: Almacena tu base de datos en Firebase
-- **Localización GPS**: Registra automáticamente dónde viste cada ave
-- **Grabación de audio**: Captura los sonidos de las aves observadas
-- **Autenticación segura**: Acceso personalizado mediante Google Sign-In
+### ¿Qué hace PioPio?
+- **Registro de avistamientos**: documenta cada observación con fotos, ubicación y notas
+- **Almacenamiento en la nube**: los datos se guardan en Firebase
+- **Localización GPS**: registra automáticamente dónde viste cada ave
+- **Grabación de audio**: captura los sonidos de las aves observadas
+- **Autenticación**: acceso personalizado mediante Google Sign-In
 
-### Métricas Clave
-- **Plataformas soportadas**: iOS, Android, Web
-- **Base de datos**: Firebase (Firestore + Storage)
-- **Estado actual**: En desarrollo activo
+### Datos del proyecto
+- **Plataformas**: Android, iOS, Web
+- **Backend**: Firebase (Auth, Firestore, Storage)
+- **Estado**: Finalizado (proyecto académico, sin mantenimiento)
 
 ---
 
 ## Características
 
-### Core
-| Característica | Descripción | Estado |
-|---|---|---|
-| **Autenticación** | Google Sign-In integrado con Firebase Auth | ✅ Implementado |
-| **Registro de avistamientos** | Captura fotos, ubicación y datos de observaciones | ✅ Implementado |
-| **Almacenamiento en nube** | Sincronización automática en Firebase | ✅ Implementado |
-| **Mapas integrados** | Visualización de avistamientos por ubicación | En desarrollo |
-| **Guías de aves** | Catálogo organizado de especies |  En desarrollo |
-| **Grabación de audio** | Captura de sonidos característicos | ✅ Implementado |
+### Implementadas
+| Característica | Descripción |
+|---|---|
+| **Autenticación** | Google Sign-In integrado con Firebase Auth |
+| **Registro de avistamientos** | Captura de fotos, ubicación y datos de cada observación |
+| **Almacenamiento en nube** | Sincronización con Firebase |
+| **Grabación de audio** | Captura de sonidos característicos |
+
+### Fuera del alcance final
+Estas funcionalidades se planificaron pero no se completaron antes del cierre del proyecto:
+- **Mapas integrados** para visualizar avistamientos por ubicación
+- **Guías de aves** con un catálogo organizado de especies
 
 ### Interfaz de Usuario
 - Diseño Material Design 3
-- Interfaz responsiva para múltiples tamaños
+- Interfaz responsiva para distintos tamaños de pantalla
 - Soporte para modo claro/oscuro
-- Animaciones y transiciones fluidas
 
 ---
 
@@ -58,8 +65,8 @@
 
 ### Stack Principal
 ```
-Flutter (3.9+) 
-├── Dart 
+Flutter (3.9+)
+├── Dart
 ├── Firebase (Auth, Firestore, Storage)
 ├── Provider (State Management)
 └── Material Design 3
@@ -76,6 +83,8 @@ Flutter (3.9+)
 | **record** | Grabación de audio | 6.1.2 |
 | **dio** | Cliente HTTP | 5.9.0 |
 
+> Las versiones corresponden al estado final del proyecto. Al no recibir mantenimiento, puede ser necesario actualizarlas para compilar con versiones recientes de Flutter.
+
 ---
 
 ## Instalación
@@ -83,10 +92,10 @@ Flutter (3.9+)
 ### Requisitos Previos
 - **Flutter**: 3.9.0 o superior
 - **Dart**: 3.9.0 o superior
-- **Git**: Para clonar el repositorio
-- **Firebase**: Proyecto activo con credenciales configuradas
+- **Git**
+- **Firebase**: un proyecto propio con credenciales configuradas (las credenciales originales no están incluidas en el repositorio)
 
-### Pasos de Instalación
+### Pasos
 
 1. **Clonar el repositorio**
 ```bash
@@ -101,25 +110,14 @@ flutter pub get
 
 3. **Configurar Firebase**
 ```bash
-# Genera configuración de Google Services
 flutterfire configure --project=tu-proyecto-firebase
 ```
 
 4. **Ejecutar la aplicación**
-
-**En Android:**
 ```bash
-flutter run -d android
-```
-
-**En iOS:**
-```bash
-flutter run -d ios
-```
-
-**En Web:**
-```bash
-flutter run -d web
+flutter run -d android   # Android
+flutter run -d ios       # iOS
+flutter run -d chrome    # Web
 ```
 
 ---
@@ -144,26 +142,24 @@ PioPio-Project/
 │   │   └── firebase_options.dart
 │   ├── assets/               # Recursos (imágenes, iconos)
 │   ├── pubspec.yaml          # Dependencias del proyecto
-│   ├── android/              # Configuración específica Android
-│   ├── ios/                  # Configuración específica iOS
-│   └── web/                  # Configuración específica Web
+│   ├── android/              # Configuración Android
+│   ├── ios/                  # Configuración iOS
+│   └── web/                  # Configuración Web
 └── README.md
 ```
 
-### Descripción de Directorios
-
 | Directorio | Propósito |
 |---|---|
-| **screens/** | Pantallas principales de la aplicación (autenticación, inicio, configuración) |
+| **screens/** | Pantallas principales (autenticación, inicio, configuración) |
 | **models/** | Clases y estructuras de datos (Usuario, Avistamiento, Ave) |
-| **services/** | Servicios de integración (Firebase, API externa, localización) |
+| **services/** | Integración con Firebase, APIs externas y localización |
 | **widgets/** | Componentes UI reutilizables |
-| **templates/** | Plantillas predefinidas de layouts |
-| **Birds/** | Base de datos local de especies de aves |
+| **templates/** | Plantillas de layouts |
+| **Birds/** | Datos locales de especies de aves |
 
 ---
 
-## 🔧 Configuración
+## Configuración
 
 ### Variables de Entorno
 Crea un archivo `.env` en la raíz de `piopio/`:
@@ -173,9 +169,9 @@ FIREBASE_PROJECT_ID=tu-proyecto-id
 FIREBASE_API_KEY=tu-api-key
 ```
 
-### Configuración de Firebase
+### Firebase
 1. Accede a [Firebase Console](https://console.firebase.google.com)
-2. Crea un nuevo proyecto o usa uno existente
+2. Crea un proyecto
 3. Descarga las credenciales (`google-services.json` para Android, `GoogleService-Info.plist` para iOS)
 4. Ejecuta `flutterfire configure`
 
@@ -184,107 +180,85 @@ FIREBASE_API_KEY=tu-api-key
 ## Decisiones Técnicas
 
 ### ¿Por qué Flutter?
-- **Multiplataforma**: Una única base de código para iOS, Android y Web
-- **Performance**: Compilación nativa a código máquina
-- **Comunidad activa**: Amplio ecosistema de paquetes
+- **Multiplataforma**: una única base de código para Android, iOS y Web
+- **Rendimiento**: compilación nativa
+- **Ecosistema**: amplia oferta de paquetes
 
 ### ¿Por qué Firebase?
-- **Sin servidor**: Gestión automática de infraestructura
-- **Tiempo real**: Sincronización instantánea de datos
-- **Seguridad**: Autenticación integrada y reglas de seguridad
+- **Sin servidor propio**: infraestructura gestionada
+- **Tiempo real**: sincronización de datos
+- **Seguridad**: autenticación integrada y reglas de seguridad
 
 ### ¿Por qué Dart?
-- **Tipado fuerte**: Mayor seguridad y mantenibilidad del código
-- **AOT Compilation**: Mejor performance en dispositivos móviles
-- **Sintaxis familiar**: Similar a Java, Kotlin y C#
+- **Tipado fuerte**: código más seguro y mantenible
+- **Compilación AOT**: mejor rendimiento en dispositivos móviles
+- **Sintaxis familiar**: similar a Java, Kotlin y C#
 
 ---
 
 ## Seguridad
 
-### Prácticas Implementadas
-- ✅ Autenticación con Google Sign-In
-- ✅ Tokens JWT seguros en Firebase Auth
-- ✅ Reglas de seguridad en Firestore
-- ✅ Encriptación en tránsito (HTTPS)
-- ✅ Validación de entrada en cliente
+- Autenticación con Google Sign-In
+- Tokens seguros mediante Firebase Auth
+- Reglas de seguridad en Firestore
+- Comunicación cifrada (HTTPS)
+- Validación de entrada en el cliente
 
-### ⚠️ Consideraciones
+Las credenciales no se versionan:
 ```
-// Nunca commits credenciales
 firebase_options.dart → incluido en .gitignore
-google-services.json → no versionado
+google-services.json  → no versionado
 ```
 
 ---
 
-## Límites y Futuro
+## Limitaciones Conocidas
 
-### Limitaciones Actuales
-- 🔄 Mapas aún en desarrollo
-- 📸 Límite de 50MB por usuario en Storage
-- 🌐 Web version limitada en funcionalidad de GPS
-- 📱 iOS requiere permisos manuals en Info.plist
+Estado final del proyecto al momento de su cierre:
+- Los mapas y la guía de especies no se implementaron
+- Límite de 50 MB por usuario en Storage
+- La versión Web tiene funcionalidad de GPS limitada
+- iOS requiere configurar permisos manualmente en `Info.plist`
 
-### Roadmap Futuro
-- [ ] Integración con APIs de ornitología (eBird)
-- [ ] Galería de fotos con reconocimiento de IA
-- [ ] Comunidad de observadores
-- [ ] Estadísticas y análisis de avistamientos
-- [ ] Sincronización offline
-- [ ] Notificaciones de migraciones
+### Posibles extensiones
+El proyecto no continuará, pero quien quiera retomarlo podría considerar:
+- Integración con APIs de ornitología (eBird)
+- Reconocimiento de especies por IA en fotos
+- Funciones de comunidad entre observadores
+- Estadísticas de avistamientos
+- Modo offline
+- Notificaciones de migraciones
 
 ---
 
-## Cómo Ejecutar
+## Testing y Build
 
-### Desarrollo Local
 ```bash
-# Terminal 1: Monitorear cambios
-flutter run --verbose
-
-# Terminal 2: (Opcional) Hot reload
-r  # Hot reload
-R  # Hot restart
-q  # Quit
-```
-
-### Testing
-```bash
-# Tests unitarios
+# Tests
 flutter test
-
-# Coverage
 flutter test --coverage
-```
 
-### Build para Producción
-```bash
-# Android
-flutter build apk --release
-
-# iOS
-flutter build ios --release
-
-# Web
-flutter build web --release
+# Builds de release
+flutter build apk --release   # Android
+flutter build ios --release   # iOS
+flutter build web --release   # Web
 ```
 
 ---
 
-## Recursos y Referencias
+## Recursos
 
-- [Documentación de Flutter](https://flutter.dev/docs)
+- [Documentación de Flutter](https://docs.flutter.dev)
 - [Firebase para Flutter](https://firebase.google.com/docs/flutter/setup)
-- [Dart Language Tour](https://dart.dev/guides/language/language-tour)
+- [Dart Language Tour](https://dart.dev/language)
 - [Material Design 3](https://m3.material.io/)
 
 ---
 
-## Equipo y Agradecimientos
+## Equipo
 
 ### Contribuidores
-- **Brendan Rubilar** 
+- **Brendan Rubilar**
 - **Tomas Cid**
 - **Tomás Contreras**
 - **Leonardo Lovera**
@@ -292,29 +266,10 @@ flutter build web --release
 - **Raul Zapata**
 - **Claudia Cser**
 
-### Comunidad
-Agradecemos a la comunidad de Flutter y a los observadores de aves que contribuyen con datos y retroalimentación.
+Agradecemos a la comunidad de Flutter y a los observadores de aves que aportaron datos y retroalimentación durante el desarrollo.
 
 ---
 
-## 📄 Licencia
+## Licencia
 
-Este proyecto está bajo la licencia **MIT** - ver el archivo [LICENSE](LICENSE) para más detalles.
-
-```
-MIT License
-
-Copyright (c) 2024 Brendan Rubilar
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software...
-```
-
----
-
-<div align="center">
-
-</div>
+Este proyecto está bajo la licencia **MIT**. Ver el archivo [LICENSE](LICENSE) para más detalles.
